@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <radialGradient id="oceanBg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#1e4d7b"/>
+      <stop offset="100%" stop-color="#0b2239"/>
+    </radialGradient>
+  </defs>
+  <rect width="192" height="192" rx="36" fill="url(#oceanBg)" stroke="#14100d" stroke-width="8"/>
+  <rect x="12" y="12" width="168" height="168" rx="28" fill="none" stroke="#f5b041" stroke-width="5"/>
+  <!-- Straw Hat Emblem -->
+  <ellipse cx="96" cy="112" rx="64" ry="22" fill="#f7c948" stroke="#14100d" stroke-width="6"/>
+  <path d="M54 106 C54 62, 138 62, 138 106 Z" fill="#f7c948" stroke="#14100d" stroke-width="6"/>
+  <path d="M56 98 Q96 108 136 98 L138 108 Q96 118 54 108 Z" fill="#d92b2b" stroke="#14100d" stroke-width="5"/>
+  <path d="M68 78 Q96 68 122 80" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/>
+</svg>

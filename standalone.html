@@ -1,0 +1,2370 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2239">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <title>JANKEN — Rock Paper Scissors</title>
+  <style>
+/* ==========================================================================
+   JANKEN - CLASSIC 90s ONE PIECE ANIME UI
+   Same 3D Perspective Hand Swing Choreography + Vintage Cel-Shaded Aesthetic
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;800;900&display=swap');
+
+:root {
+  --ink: #14100d;
+  --parchment: #f4e2b8;
+  --parchment-dark: #e2c588;
+  --wood-dark: #3b2212;
+  --wood-mid: #5e381e;
+  --wood-light: #875530;
+  --ocean-deep: #0b2239;
+  --ocean-mid: #164670;
+  --ocean-teal: #1d9a94;
+  --pirate-red: #d92b2b;
+  --straw-gold: #f7c948;
+  --sunset-amber: #f58231;
+  --text-ink: #1c130c;
+  --text-cream: #fff7e2;
+  --comic-shadow: 4px 4px 0px #14100d;
+  --comic-shadow-sm: 2px 2px 0px #14100d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ocean-deep);
+  font-family: 'Nunito', 'Trebuchet MS', sans-serif;
+  color: var(--text-cream);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Vintage 90s Cel Film Grain & Warm Edge Vignette */
+.cel-grain-overlay {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 55%, rgba(16, 10, 5, 0.42) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 240, 200, 0.018) 0px, rgba(0, 0, 0, 0.02) 2px, transparent 4px);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100%;
+  height: 100dvh;
+  background: linear-gradient(180deg, #3c7fb8 0%, #7db7de 38%, #f9cd76 58%, #103557 59%, #0b2239 100%);
+  position: relative;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ==========================================================================
+   HEADER HUD - SHIP TIMBER & WANTED POSTER PLAQUES
+   ========================================================================== */
+.anime-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 60px),
+    linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 45%, var(--wood-dark) 100%);
+  border-bottom: 4px solid var(--ink);
+  box-shadow: 0 5px 0 rgba(20, 16, 13, 0.45);
+  z-index: 100;
+  gap: 12px;
+}
+
+.title-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.straw-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(2px 2px 0 #14100d);
+  animation: hat-bob 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes hat-bob {
+  from { transform: rotate(-4deg) translateY(0); }
+  to { transform: rotate(4deg) translateY(-2px); }
+}
+
+.title-text-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.title-eyebrow {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--straw-gold);
+  text-shadow: 1.5px 1.5px 0 var(--ink);
+  margin-bottom: 2px;
+}
+
+.title-badge h1 {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: var(--parchment);
+  -webkit-text-stroke: 1.4px var(--ink);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+/* Scoreboard: Strictly Player Wins, Draws, and Streaks (Parchment Wanted Plaques) */
+.hud-scores {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 5px 12px;
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: var(--comic-shadow-sm);
+  position: relative;
+}
+
+.score-box::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: 1px dashed rgba(94, 56, 30, 0.35);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.score-box.player-wins {
+  border-bottom: 4px solid #c28816;
+}
+
+.score-box.player-wins .score-label {
+  color: #8a4b08;
+}
+
+.score-box.draws {
+  border-bottom: 4px solid #136864;
+}
+
+.score-box.draws .score-label {
+  color: #0e524f;
+}
+
+.score-box.streak {
+  border-bottom: 4px solid #9c1919;
+}
+
+.score-box.streak .score-label {
+  color: #a81818;
+}
+
+.score-label {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+
+.score-val {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 22px;
+  line-height: 1.05;
+  color: var(--ink);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.score-val.bump {
+  transform: scale(1.42) rotate(-4deg);
+  color: var(--pirate-red);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  color: var(--ink);
+  padding: 7px 11px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: #fff3d1;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ==========================================================================
+   3D BATTLE ARENA - PAINTED GRAND LINE SKY & WOODEN SHIP DECK
+   ========================================================================== */
+.battle-arena {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  perspective: 1000px;
+  perspective-origin: 50% 60%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hand-Painted 90s Anime Sky & Ocean Horizon */
+.anime-sky-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.anime-sun {
+  position: absolute;
+  top: 12%;
+  right: 18%;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d6 0%, #ffd257 65%, rgba(245, 130, 49, 0) 100%);
+  box-shadow: 0 0 45px rgba(255, 210, 87, 0.65);
+  opacity: 0.9;
+}
+
+.anime-cloud {
+  position: absolute;
+  background: #fff7e2;
+  border: 3px solid rgba(20, 16, 13, 0.25);
+  border-radius: 999px;
+  box-shadow: inset 0 -6px 0 #e6d4b3;
+  opacity: 0.85;
+}
+
+.anime-cloud::before,
+.anime-cloud::after {
+  content: '';
+  position: absolute;
+  background: #fff7e2;
+  border-radius: 50%;
+}
+
+.cloud-1 {
+  top: 10%;
+  left: 8%;
+  width: 120px;
+  height: 36px;
+  animation: cloud-drift 28s linear infinite;
+}
+.cloud-1::before { width: 52px; height: 48px; top: -22px; left: 18px; }
+.cloud-1::after { width: 40px; height: 38px; top: -15px; left: 58px; }
+
+.cloud-2 {
+  top: 20%;
+  right: 10%;
+  width: 96px;
+  height: 28px;
+  animation: cloud-drift-rev 34s linear infinite;
+}
+.cloud-2::before { width: 42px; height: 38px; top: -18px; left: 16px; }
+.cloud-2::after { width: 32px; height: 30px; top: -12px; left: 46px; }
+
+@keyframes cloud-drift {
+  0% { transform: translateX(-20px); }
+  50% { transform: translateX(35px); }
+  100% { transform: translateX(-20px); }
+}
+
+@keyframes cloud-drift-rev {
+  0% { transform: translateX(20px); }
+  50% { transform: translateX(-30px); }
+  100% { transform: translateX(20px); }
+}
+
+.ocean-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44%;
+  height: 18%;
+  background: linear-gradient(180deg, #1b5e91 0%, #0e385c 60%, #092238 100%);
+  border-top: 3px solid #14100d;
+  box-shadow: inset 0 6px 0 rgba(162, 222, 255, 0.35);
+}
+
+/* 3D Perspective Ship Deck Planks */
+.arena-floor {
+  position: absolute;
+  width: 170%;
+  height: 125%;
+  bottom: -26%;
+  left: -35%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(20, 16, 13, 0.28) 0px,
+      rgba(20, 16, 13, 0.28) 3px,
+      transparent 3px,
+      transparent 68px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 214, 153, 0.07) 0px,
+      rgba(255, 214, 153, 0.07) 2px,
+      transparent 2px,
+      transparent 34px
+    ),
+    linear-gradient(180deg, #8c5932 0%, #6d4121 55%, #4a2a14 100%);
+  border-top: 6px solid var(--ink);
+  transform: rotateX(65deg);
+  transform-origin: bottom center;
+  pointer-events: none;
+  box-shadow: inset 0 18px 35px rgba(255, 200, 110, 0.16);
+}
+
+/* Painted Compass / Rope Battle Ring on the Deck */
+.arena-ring {
+  position: absolute;
+  width: 340px;
+  height: 190px;
+  border: 5px dashed rgba(247, 201, 72, 0.6);
+  border-radius: 50%;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotateX(60deg);
+  pointer-events: none;
+  box-shadow:
+    0 0 0 8px rgba(20, 16, 13, 0.2),
+    inset 0 0 30px rgba(247, 201, 72, 0.18);
+}
+
+/* CLASH ZONE (effects disabled cleanly like original) */
+.clash-zone {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.impact-burst,
+.shockwave {
+  display: none;
+}
+
+/* -------------------------------------------------------------
+   HAND RIGS & HUMAN MOTION CHOREOGRAPHY (PRESERVED FROM ORIGINAL)
+   ------------------------------------------------------------- */
+
+.hand-rig {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hand-visual {
+  width: 260px;
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  filter: drop-shadow(5px 9px 0 rgba(20, 16, 13, 0.45));
+}
+
+.hand-visual svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 1. PLAYER'S HAND (Anchored from Center, Offset to Bottom-Right) */
+.hand-player {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: -120px;
+  margin-top: -150px;
+  transform-origin: center center;
+  z-index: 25;
+  transform: translate3d(120px, 170px, 40px) rotateZ(-15deg) scale(1.15);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Mirror visual sprite for Player so it is an anatomically correct RIGHT hand */
+.hand-player .hand-visual {
+  transform: scaleX(-1);
+}
+
+.hand-player.idle {
+  animation: player-breathe 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes player-breathe {
+  0% {
+    transform: translate3d(120px, 170px, 40px) rotateZ(-15deg) scale(1.15);
+  }
+  100% {
+    transform: translate3d(115px, 162px, 35px) rotateZ(-14deg) scale(1.13);
+  }
+}
+
+/* 2. COMPUTER'S HAND (Anchored from Center, Fully On-Screen at Top-Left) */
+.hand-computer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: -120px;
+  margin-top: -150px;
+  transform-origin: center center;
+  z-index: 20;
+  transform: translate3d(-120px, -170px, 0px) rotateZ(165deg) scale(1.0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hand-computer.idle {
+  animation: computer-breathe 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes computer-breathe {
+  0% {
+    transform: translate3d(-120px, -170px, 0px) rotateZ(165deg) scale(1.0);
+  }
+  100% {
+    transform: translate3d(-115px, -162px, 0px) rotateZ(166deg) scale(1.02);
+  }
+}
+
+/* -------------------------------------------------------------
+   THE REALISTIC HUMAN HAND SHAKE & THROW ANIMATIONS
+   Rhythm: 1 (Rock) -> 2 (Paper) -> 3 (Scissors) -> SHOOT!
+   ------------------------------------------------------------- */
+
+.hand-player.shake-1 {
+  animation: player-pump-1 0.45s ease-in-out forwards;
+}
+
+.hand-player.shake-2 {
+  animation: player-pump-2 0.45s ease-in-out forwards;
+}
+
+.hand-player.shake-3 {
+  animation: player-pump-3 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.hand-player.shoot {
+  animation: player-shoot-throw 0.6s cubic-bezier(0.15, 0.85, 0.35, 1.2) forwards;
+}
+
+@keyframes player-pump-1 {
+  0% {
+    transform: translate3d(120px, 170px, 40px) rotateZ(-15deg) scale(1.15);
+  }
+  35% {
+    transform: translate3d(150px, 210px, 70px) rotateZ(-20deg) scale(1.22);
+  }
+  80% {
+    transform: translate3d(60px, 100px, 20px) rotateZ(-9deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(100px, 150px, 35px) rotateZ(-13deg) scale(1.12);
+  }
+}
+
+@keyframes player-pump-2 {
+  0% {
+    transform: translate3d(100px, 150px, 35px) rotateZ(-13deg) scale(1.12);
+  }
+  35% {
+    transform: translate3d(160px, 220px, 80px) rotateZ(-22deg) scale(1.25);
+  }
+  80% {
+    transform: translate3d(40px, 80px, 10px) rotateZ(-7deg) scale(1.05);
+  }
+  100% {
+    transform: translate3d(90px, 140px, 30px) rotateZ(-12deg) scale(1.1);
+  }
+}
+
+@keyframes player-pump-3 {
+  0% {
+    transform: translate3d(90px, 140px, 30px) rotateZ(-12deg) scale(1.1);
+  }
+  45% {
+    transform: translate3d(175px, 240px, 95px) rotateZ(-26deg) scale(1.3);
+  }
+  100% {
+    transform: translate3d(160px, 225px, 85px) rotateZ(-24deg) scale(1.26);
+  }
+}
+
+@keyframes player-shoot-throw {
+  0% {
+    transform: translate3d(160px, 225px, 85px) rotateZ(-24deg) scale(1.26);
+  }
+  60% {
+    transform: translate3d(50px, 90px, 15px) rotateZ(-8deg) scale(1.09);
+  }
+  100% {
+    transform: translate3d(60px, 95px, 10px) rotateZ(-8deg) scale(1.09);
+  }
+}
+
+.hand-computer.shake-1 {
+  animation: comp-pump-1 0.45s ease-in-out forwards;
+}
+
+.hand-computer.shake-2 {
+  animation: comp-pump-2 0.45s ease-in-out forwards;
+}
+
+.hand-computer.shake-3 {
+  animation: comp-pump-3 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.hand-computer.shoot {
+  animation: comp-shoot-throw 0.6s cubic-bezier(0.15, 0.85, 0.35, 1.2) forwards;
+}
+
+@keyframes comp-pump-1 {
+  0% {
+    transform: translate3d(-120px, -170px, 0px) rotateZ(165deg) scale(1.0);
+  }
+  35% {
+    transform: translate3d(-150px, -210px, -30px) rotateZ(160deg) scale(0.92);
+  }
+  80% {
+    transform: translate3d(-60px, -100px, 10px) rotateZ(171deg) scale(1.02);
+  }
+  100% {
+    transform: translate3d(-100px, -150px, 0px) rotateZ(167deg) scale(0.97);
+  }
+}
+
+@keyframes comp-pump-2 {
+  0% {
+    transform: translate3d(-100px, -150px, 0px) rotateZ(167deg) scale(0.97);
+  }
+  35% {
+    transform: translate3d(-160px, -220px, -40px) rotateZ(158deg) scale(0.9);
+  }
+  80% {
+    transform: translate3d(-40px, -80px, 15px) rotateZ(173deg) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-90px, -140px, 0px) rotateZ(168deg) scale(0.98);
+  }
+}
+
+@keyframes comp-pump-3 {
+  0% {
+    transform: translate3d(-90px, -140px, 0px) rotateZ(168deg) scale(0.98);
+  }
+  45% {
+    transform: translate3d(-175px, -240px, -50px) rotateZ(154deg) scale(0.86);
+  }
+  100% {
+    transform: translate3d(-160px, -225px, -40px) rotateZ(156deg) scale(0.89);
+  }
+}
+
+@keyframes comp-shoot-throw {
+  0% {
+    transform: translate3d(-160px, -225px, -40px) rotateZ(156deg) scale(0.89);
+  }
+  60% {
+    transform: translate3d(-50px, -90px, 10px) rotateZ(172deg) scale(1.03);
+  }
+  100% {
+    transform: translate3d(-60px, -95px, 5px) rotateZ(172deg) scale(1.03);
+  }
+}
+
+/* Victory Hand Golden Aura */
+.hand-winner {
+  filter: drop-shadow(0 0 22px rgba(247, 201, 72, 0.95)) drop-shadow(0 0 42px rgba(245, 130, 49, 0.65)) !important;
+}
+
+/* ==========================================================================
+   ANIME EPISODE ANNOUNCER & WANTED-POSTER RESULT BANNER
+   ========================================================================== */
+.announcer-container {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 60;
+  pointer-events: none;
+  width: 90%;
+  max-width: 480px;
+}
+
+.countdown-callout {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 46px;
+  color: #fff;
+  letter-spacing: 4px;
+  -webkit-text-stroke: 2.2px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink), 0 0 18px rgba(247, 201, 72, 0.75);
+  opacity: 0;
+  transform: scale(0.55) rotate(-4deg);
+  transition: all 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.countdown-callout.show {
+  opacity: 1;
+  transform: scale(1.1) rotate(-2deg);
+}
+
+.countdown-callout.pop-1 { color: #7ae7e0; }
+.countdown-callout.pop-2 { color: var(--straw-gold); }
+.countdown-callout.pop-3 { color: #ff6b6b; }
+.countdown-callout.pop-shoot {
+  font-size: 56px;
+  color: var(--straw-gold);
+  animation: shoot-flash 0.25s alternate infinite;
+}
+
+@keyframes shoot-flash {
+  from { transform: scale(1.12) rotate(-2deg); filter: drop-shadow(0 0 8px #f7c948); }
+  to { transform: scale(1.22) rotate(2deg); filter: drop-shadow(0 0 22px #d92b2b); }
+}
+
+.result-banner {
+  margin-top: 6px;
+  padding: 10px 24px;
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: var(--comic-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translateY(-18px) scale(0.9);
+  transition: all 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-align: center;
+}
+
+.result-banner.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.result-main {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: var(--ink);
+}
+
+.result-sub {
+  font-size: 12px;
+  font-weight: 800;
+  color: #4d321b;
+  letter-spacing: 0.4px;
+}
+
+.result-banner.win {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--straw-gold), 6px 6px 0 var(--ink);
+}
+.result-banner.win .result-main {
+  color: #0e6b66;
+}
+
+.result-banner.draw {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px #4ea8de, 6px 6px 0 var(--ink);
+}
+.result-banner.draw .result-main {
+  color: #9e5a08;
+}
+
+.result-banner.try-again {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--pirate-red), 6px 6px 0 var(--ink);
+}
+.result-banner.try-again .result-main {
+  color: #b81d1d;
+}
+
+/* ==========================================================================
+   BOTTOM CAPTAIN'S CONTROL DOCK & WANTED MOVE CARDS
+   ========================================================================== */
+.player-controls-dock {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 60px),
+    linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+  border-top: 4px solid var(--ink);
+  padding: 12px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 -5px 0 rgba(20, 16, 13, 0.35);
+  z-index: 100;
+}
+
+.controls-instruction {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 17px;
+  color: var(--straw-gold);
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.move-buttons-group {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+.move-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 10px 8px;
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 3.5px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 6px 0 var(--ink), 0 10px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.14s ease, background 0.14s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.move-icon-wrap {
+  width: 48px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  filter: drop-shadow(2px 2px 0 rgba(20, 16, 13, 0.35));
+  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.move-icon-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+.move-btn .btn-label {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  color: var(--ink);
+}
+
+.move-btn .btn-key {
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff7e2;
+  background: var(--wood-mid);
+  border: 1.5px solid var(--ink);
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+.move-btn:hover:not(:disabled) {
+  background: #fff6dc;
+  transform: translateY(-4px);
+  box-shadow: 0 10px 0 var(--ink), 0 14px 18px rgba(0, 0, 0, 0.45);
+}
+
+.move-btn:hover:not(:disabled) .move-icon-wrap {
+  transform: scale(1.16) rotate(-6deg);
+}
+
+.move-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.move-btn.selected {
+  background: linear-gradient(180deg, #ffe58f 0%, #f7c948 100%);
+  box-shadow: 0 0 0 3px var(--pirate-red), 0 5px 0 var(--ink);
+}
+
+.move-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  filter: saturate(0.75);
+}
+
+/* Recent Rounds Log Strip */
+.round-log-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--parchment);
+  max-width: 580px;
+  overflow-x: auto;
+  padding: 2px 8px;
+}
+
+.log-tag {
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: rgba(20, 16, 13, 0.55);
+  border: 2px solid rgba(244, 226, 184, 0.35);
+  white-space: nowrap;
+}
+
+.log-tag.win {
+  background: #145c58;
+  border-color: #7ae7e0;
+  color: #d6fffa;
+}
+
+.log-tag.draw {
+  background: #6b4910;
+  border-color: var(--straw-gold);
+  color: #fff3c4;
+}
+
+.log-tag.try-again {
+  background: #5c1b1b;
+  border-color: #e87a7a;
+  color: #ffd6d6;
+}
+
+/* ==========================================================================
+   WANTED POSTER MODAL
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 20, 32, 0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 8px 8px 0 var(--ink), 0 20px 50px rgba(0, 0, 0, 0.7);
+  max-width: 480px;
+  width: 90%;
+  padding: 22px 24px;
+  position: relative;
+  max-height: 85vh;
+  overflow-y: auto;
+  color: var(--text-ink);
+}
+
+.wanted-ribbon {
+  display: inline-block;
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--parchment);
+  background: var(--pirate-red);
+  border: 2.5px solid var(--ink);
+  padding: 2px 12px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.modal-card h2 {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 28px;
+  color: var(--ink);
+  margin-bottom: 10px;
+  letter-spacing: 1.5px;
+}
+
+.modal-card p, .modal-card li {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: #362312;
+  margin-bottom: 10px;
+}
+
+.modal-card ul {
+  padding-left: 20px;
+}
+
+.modal-card code {
+  background: rgba(20, 16, 13, 0.12);
+  border: 1.5px solid rgba(20, 16, 13, 0.3);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: 900;
+}
+
+.modal-close-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px;
+  background: var(--straw-gold);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.modal-close-btn:hover {
+  background: #ffe073;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.modal-close-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* ==========================================================================
+   RESPONSIVE & ANDROID MOBILE ADJUSTMENTS (PRESERVED HAND SCALING)
+   ========================================================================== */
+@media (max-width: 640px) {
+  .anime-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    justify-content: space-between;
+  }
+
+  .straw-emblem svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .title-eyebrow {
+    font-size: 7px;
+  }
+
+  .title-badge h1 {
+    font-size: 21px;
+  }
+
+  .hud-scores {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .score-box {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 6px;
+  }
+
+  .score-label {
+    font-size: 8px;
+  }
+
+  .score-val {
+    font-size: 18px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .icon-btn {
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  .announcer-container {
+    top: 8%;
+  }
+
+  .countdown-callout {
+    font-size: 32px;
+  }
+
+  .countdown-callout.pop-shoot {
+    font-size: 40px;
+  }
+
+  .result-banner {
+    padding: 7px 14px;
+  }
+
+  .result-main {
+    font-size: 21px;
+  }
+
+  .result-sub {
+    font-size: 10px;
+  }
+
+  /* Mobile Hand Visual & Positioning */
+  .hand-visual {
+    width: 165px;
+    height: 200px;
+  }
+
+  .hand-player {
+    margin-left: -82px;
+    margin-top: -100px;
+    transform: translate3d(55px, 115px, 20px) rotateZ(-14deg) scale(1.15);
+  }
+
+  .hand-computer {
+    margin-left: -82px;
+    margin-top: -100px;
+    transform: translate3d(-55px, -115px, 0px) rotateZ(166deg) scale(1.0);
+  }
+
+  /* Mobile Controls Dock */
+  .player-controls-dock {
+    padding: 8px 10px env(safe-area-inset-bottom, 10px) 10px;
+    gap: 7px;
+  }
+
+  .controls-instruction {
+    font-size: 14px;
+  }
+
+  .move-buttons-group {
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .move-btn {
+    padding: 8px 6px;
+    min-height: 60px;
+    touch-action: manipulation;
+  }
+
+  .move-icon-wrap {
+    width: 36px;
+    height: 40px;
+    font-size: 24px;
+  }
+
+  .move-btn .btn-label {
+    font-size: 15px;
+  }
+
+  .move-btn .btn-key {
+    display: none;
+  }
+
+  .round-log-strip {
+    font-size: 10px;
+    max-width: 100%;
+  }
+
+  /* Mobile Hand Shake & Throw Animations (Scaled & Framed for Mobile Viewports) */
+  @keyframes player-breathe {
+    0% { transform: translate3d(55px, 115px, 20px) rotateZ(-14deg) scale(1.15); }
+    100% { transform: translate3d(50px, 110px, 18px) rotateZ(-13deg) scale(1.13); }
+  }
+
+  @keyframes computer-breathe {
+    0% { transform: translate3d(-55px, -115px, 0px) rotateZ(166deg) scale(1.0); }
+    100% { transform: translate3d(-50px, -110px, 0px) rotateZ(167deg) scale(1.02); }
+  }
+
+  @keyframes player-pump-1 {
+    0% { transform: translate3d(55px, 115px, 20px) rotateZ(-14deg) scale(1.15); }
+    35% { transform: translate3d(70px, 140px, 40px) rotateZ(-18deg) scale(1.2); }
+    80% { transform: translate3d(25px, 65px, 10px) rotateZ(-8deg) scale(1.08); }
+    100% { transform: translate3d(45px, 100px, 18px) rotateZ(-12deg) scale(1.12); }
+  }
+
+  @keyframes player-pump-2 {
+    0% { transform: translate3d(45px, 100px, 18px) rotateZ(-12deg) scale(1.12); }
+    35% { transform: translate3d(75px, 145px, 45px) rotateZ(-20deg) scale(1.22); }
+    80% { transform: translate3d(18px, 50px, 5px) rotateZ(-6deg) scale(1.06); }
+    100% { transform: translate3d(40px, 95px, 15px) rotateZ(-11deg) scale(1.1); }
+  }
+
+  @keyframes player-pump-3 {
+    0% { transform: translate3d(40px, 95px, 15px) rotateZ(-11deg) scale(1.1); }
+    45% { transform: translate3d(80px, 155px, 50px) rotateZ(-22deg) scale(1.25); }
+    100% { transform: translate3d(75px, 145px, 45px) rotateZ(-21deg) scale(1.22); }
+  }
+
+  @keyframes player-shoot-throw {
+    0% { transform: translate3d(75px, 145px, 45px) rotateZ(-21deg) scale(1.22); }
+    60% { transform: translate3d(25px, 55px, 10px) rotateZ(-7deg) scale(1.08); }
+    100% { transform: translate3d(30px, 60px, 5px) rotateZ(-7deg) scale(1.08); }
+  }
+
+  @keyframes comp-pump-1 {
+    0% { transform: translate3d(-55px, -115px, 0px) rotateZ(166deg) scale(1.0); }
+    35% { transform: translate3d(-70px, -140px, -20px) rotateZ(162deg) scale(0.94); }
+    80% { transform: translate3d(-25px, -65px, 5px) rotateZ(172deg) scale(1.02); }
+    100% { transform: translate3d(-45px, -100px, 0px) rotateZ(168deg) scale(0.98); }
+  }
+
+  @keyframes comp-pump-2 {
+    0% { transform: translate3d(-45px, -100px, 0px) rotateZ(168deg) scale(0.98); }
+    35% { transform: translate3d(-75px, -145px, -25px) rotateZ(160deg) scale(0.92); }
+    80% { transform: translate3d(-18px, -50px, 10px) rotateZ(174deg) scale(1.04); }
+    100% { transform: translate3d(-40px, -95px, 0px) rotateZ(169deg) scale(0.98); }
+  }
+
+  @keyframes comp-pump-3 {
+    0% { transform: translate3d(-40px, -95px, 0px) rotateZ(169deg) scale(0.98); }
+    45% { transform: translate3d(-80px, -155px, -30px) rotateZ(158deg) scale(0.88); }
+    100% { transform: translate3d(-75px, -145px, -25px) rotateZ(160deg) scale(0.9); }
+  }
+
+  @keyframes comp-shoot-throw {
+    0% { transform: translate3d(-75px, -145px, -25px) rotateZ(160deg) scale(0.9); }
+    60% { transform: translate3d(-25px, -55px, 5px) rotateZ(173deg) scale(1.02); }
+    100% { transform: translate3d(-30px, -60px, 0px) rotateZ(173deg) scale(1.02); }
+  }
+}
+
+</style>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+
+<body>
+  <!-- Vintage Cel Film Grain & Vignette Overlay -->
+  <div class="cel-grain-overlay"></div>
+
+  <div class="game-container">
+    <!-- Header HUD: Classic Wanted Poster & Ship Log Plaque -->
+    <header class="anime-header">
+      <div class="title-badge">
+        <span class="straw-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="38" height="38">
+            <ellipse cx="24" cy="30" rx="20" ry="7" fill="#f7c948" stroke="#14100d" stroke-width="3"/>
+            <path d="M11 28 C11 13, 37 13, 37 28 Z" fill="#f7c948" stroke="#14100d" stroke-width="3"/>
+            <path d="M11.5 24.5 Q24 28 36.5 24.5 L37 28.5 Q24 32 11 28.5 Z" fill="#d92b2b" stroke="#14100d" stroke-width="2.4"/>
+            <path d="M16 19 Q24 15 31 19" fill="none" stroke="#fff4cc" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="title-text-group">
+          <span class="title-eyebrow">EAST BLUE DUEL</span>
+          <h1>JANKEN!</h1>
+        </div>
+      </div>
+
+      <!-- Scoreboard: Strictly tracks ONLY Player Wins, Draws, and Streaks -->
+      <div class="hud-scores">
+        <div class="score-box player-wins">
+          <span class="score-label">🏆 WINS</span>
+          <span class="score-val" id="val-player-wins">0</span>
+        </div>
+        <div class="score-box draws">
+          <span class="score-label">🤝 DRAWS</span>
+          <span class="score-val" id="val-draws">0</span>
+        </div>
+        <div class="score-box streak">
+          <span class="score-label">🔥 STREAK</span>
+          <span class="score-val" id="val-streak">0</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)">🔊 SOUND ON</button>
+        <button class="icon-btn" id="btn-reset" title="Reset Scores">🔄 RESET</button>
+        <button class="icon-btn" id="btn-help" title="Rules & Shortcuts">📜 RULES</button>
+      </div>
+    </header>
+
+    <!-- 3D Perspective Grand Line Deck Arena -->
+    <main class="battle-arena" id="battle-arena">
+      <!-- Painted Anime Horizon, Clouds & Speed Lines -->
+      <div class="anime-sky-backdrop">
+        <div class="anime-sun"></div>
+        <div class="anime-cloud cloud-1"></div>
+        <div class="anime-cloud cloud-2"></div>
+        <div class="ocean-horizon"></div>
+      </div>
+
+      <!-- 3D Perspective Wooden Ship Deck & Compass Battle Ring -->
+      <div class="arena-floor"></div>
+      <div class="arena-ring"></div>
+
+      <!-- Round Announcer & Classic Anime Episode Callouts -->
+      <div class="announcer-container">
+        <div class="countdown-callout" id="countdown-callout"></div>
+        <div class="result-banner" id="result-banner">
+          <div class="result-main" id="result-main">READY TO CLASH!</div>
+          <div class="result-sub" id="result-sub">Choose your move below</div>
+        </div>
+      </div>
+
+      <!-- Center Clash Zone (kept clean like original) -->
+      <div class="clash-zone">
+        <div class="shockwave" id="shockwave" style="display:none"></div>
+        <svg class="impact-burst" id="impact-burst" viewBox="0 0 100 100" style="display:none"></svg>
+      </div>
+
+      <!-- COMPUTER'S HAND (Anchored at Top-Left, reaching down towards deck) -->
+      <div class="hand-rig hand-computer idle" id="computer-hand-rig">
+        <div class="hand-visual" id="computer-hand-visual">
+          <!-- Rendered dynamically by sprites.js -->
+        </div>
+      </div>
+
+      <!-- PLAYER'S HAND (Anchored at Bottom-Right, reaching forward into 3D arena) -->
+      <div class="hand-rig hand-player idle" id="player-hand-rig">
+        <div class="hand-visual" id="player-hand-visual">
+          <!-- Rendered dynamically by sprites.js -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Captain's Control Dock -->
+    <footer class="player-controls-dock">
+      <div class="controls-instruction">PICK YOUR TECHNIQUE:</div>
+      <div class="move-buttons-group">
+        <button class="move-btn" id="btn-rock" data-move="rock" onclick="handleMoveSelect('rock')">
+          <span class="move-icon-wrap" id="btn-icon-rock">✊</span>
+          <span class="btn-label">ROCK</span>
+          <span class="btn-key">[1]</span>
+        </button>
+
+        <button class="move-btn" id="btn-paper" data-move="paper" onclick="handleMoveSelect('paper')">
+          <span class="move-icon-wrap" id="btn-icon-paper">🖐️</span>
+          <span class="btn-label">PAPER</span>
+          <span class="btn-key">[2]</span>
+        </button>
+
+        <button class="move-btn" id="btn-scissors" data-move="scissors" onclick="handleMoveSelect('scissors')">
+          <span class="move-icon-wrap" id="btn-icon-scissors">✌️</span>
+          <span class="btn-label">SCISSORS</span>
+          <span class="btn-key">[3]</span>
+        </button>
+      </div>
+
+      <!-- Recent Rounds Log (Parchment Tags) -->
+      <div class="round-log-strip" id="round-log-strip">
+        <span class="log-tag">Press [1], [2], [3] or tap a card to duel!</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Wanted Poster / Rules Modal -->
+  <div class="modal-overlay" id="help-modal">
+    <div class="modal-card">
+      <div class="wanted-ribbon">WANTED • DUEL GUIDE</div>
+      <h2>JANKEN</h2>
+      <p>A classic 90s cel-shaded anime Rock-Paper-Scissors duel featuring hand-drawn perspective punches and
+        old-school pirate adventure vibes!</p>
+
+      <p><strong>HOW TO PLAY:</strong></p>
+      <ul>
+        <li>Pick <strong>✊ ROCK</strong>, <strong>🖐️ PAPER</strong>, or <strong>✌️ SCISSORS</strong> using the
+          cards or keyboard.</li>
+        <li>Feel the 3-beat rhythm swing: <em>"Rock! Paper! Scissors! SHOOT!"</em></li>
+        <li>Watch both cel-shaded hands surge into the center in 3D perspective!</li>
+      </ul>
+
+      <p><strong>RULES:</strong></p>
+      <ul>
+        <li>✊ Rock smashes ✌️ Scissors</li>
+        <li>🖐️ Paper wraps ✊ Rock</li>
+        <li>✌️ Scissors slice 🖐️ Paper</li>
+      </ul>
+
+      <p><strong>KEYBOARD SHORTCUTS:</strong></p>
+      <ul>
+        <li><code>1</code> or <code>R</code>: Throw Rock</li>
+        <li><code>2</code> or <code>P</code>: Throw Paper</li>
+        <li><code>3</code> or <code>S</code>: Throw Scissors</li>
+        <li><code>M</code>: Toggle Mute / Sound</li>
+      </ul>
+
+      <p><strong>BOUNTY SCORING:</strong></p>
+      <p>Only your <strong>Wins</strong>, <strong>Draws</strong>, and <strong>Streaks</strong> are logged on the
+        board. Keep pushing your streak higher!</p>
+
+      <button class="modal-close-btn" id="modal-close">SET SAIL!</button>
+    </div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script>
+/**
+ * CLASSIC 90s CEL-SHADED ANIME HAND SPRITES (One Piece East Blue Era Aesthetic)
+ * Smooth vector Bezier linework with bold ink outlines, two-tone cel shading,
+ * anatomical knuckles/nails, and pirate vs. marine sleeves.
+ */
+
+const PALETTES = {
+  player: {
+    ink: '#14100d',
+    skinBase: '#f5b887',
+    skinShadow: '#d88352',
+    skinDeep: '#a6502b',
+    skinHighlight: '#ffe5cc',
+    nailFill: '#ffd9c2',
+    cuffMain: '#d92b2b',      // Straw-hat captain red sleeve
+    cuffShadow: '#911616',
+    cuffHighlight: '#f25c54',
+    trimMain: '#f7c948',      // Straw gold cuff band
+    trimShadow: '#c28816',
+    trimButton: '#fff2b2'
+  },
+  computer: {
+    ink: '#10141c',
+    skinBase: '#95b2d6',      // Cool rival / Marine steel-toned cel skin
+    skinShadow: '#5e7da6',
+    skinDeep: '#354b6e',
+    skinHighlight: '#cfe2fa',
+    nailFill: '#dceafb',
+    cuffMain: '#163559',      // Marine coat navy sleeve
+    cuffShadow: '#0b1e36',
+    cuffHighlight: '#2b5587',
+    trimMain: '#f7c948',      // Marine officer gold band
+    trimShadow: '#b37a12',
+    trimButton: '#fff2b2'
+  }
+};
+
+function createHandSvg(type, role = 'player') {
+  const pal = PALETTES[role] || PALETTES.player;
+  if (type === 'paper') return generateAnimePaperSvg(pal);
+  if (type === 'scissors') return generateAnimeScissorsSvg(pal);
+  return generateAnimeRockSvg(pal);
+}
+
+function createMoveBadgeSvg(type) {
+  const pal = PALETTES.player;
+  if (type === 'paper') return generateAnimePaperSvg(pal, true);
+  if (type === 'scissors') return generateAnimeScissorsSvg(pal, true);
+  return generateAnimeRockSvg(pal, true);
+}
+
+window.createHandSvg = createHandSvg;
+window.createMoveBadgeSvg = createMoveBadgeSvg;
+
+function renderAnimeSleeve(p) {
+  return `
+    <!-- Forearm & Coat/Shirt Sleeve -->
+    <g class="anime-sleeve">
+      <!-- Main sleeve body -->
+      <path d="M62 214 L178 214 L190 278 L50 278 Z" fill="${p.cuffMain}" stroke="${p.ink}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Cel shadow on left/bottom fold -->
+      <path d="M64 216 L96 216 L90 275 L53 275 Z" fill="${p.cuffShadow}"/>
+      <!-- Sleeve fabric folds -->
+      <path d="M98 232 Q122 240 144 230" fill="none" stroke="${p.ink}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M84 256 Q118 264 156 254" fill="none" stroke="${p.ink}" stroke-width="3" stroke-linecap="round"/>
+      <!-- Highlight strip -->
+      <path d="M150 222 L170 222 L178 270 L162 270 Z" fill="${p.cuffHighlight}" opacity="0.55"/>
+
+      <!-- Gold Cuff Band -->
+      <path d="M56 196 Q120 204 184 196 L186 216 Q120 224 54 216 Z" fill="${p.trimMain}" stroke="${p.ink}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M57 207 Q120 215 183 207 L184 214 Q120 222 56 214 Z" fill="${p.trimShadow}"/>
+      <!-- Cuff Button -->
+      <circle cx="158" cy="206" r="6" fill="${p.trimButton}" stroke="${p.ink}" stroke-width="3"/>
+    </g>
+  `;
+}
+
+function generateAnimeRockSvg(p, compact = false) {
+  const cls = compact ? 'anime-badge-svg' : 'anime-hand-svg';
+  return `
+  <svg class="${cls}" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
+    <g class="hand-root">
+      ${renderAnimeSleeve(p)}
+
+      <!-- Wrist -->
+      <path d="M74 166 L166 166 L172 200 Q120 208 68 200 Z" fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M75 170 L102 170 L100 198 L71 198 Z" fill="${p.skinShadow}"/>
+      <path d="M106 186 Q122 190 138 185" fill="none" stroke="${p.skinDeep}" stroke-width="3.2" stroke-linecap="round"/>
+
+      <!-- Fist Palm / Back Mass -->
+      <path d="M54 96 C50 64, 72 48, 122 48 C170 48, 192 68, 186 106 L182 160 C178 176, 158 184, 120 184 C82 184, 58 172, 56 150 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="6" stroke-linejoin="round"/>
+
+      <!-- Cel Shadow Block on Fist -->
+      <path d="M58 106 C58 144, 76 176, 124 180 C94 180, 74 166, 74 138 L78 86 C64 88, 58 96, 58 106 Z"
+        fill="${p.skinShadow}"/>
+
+      <!-- Four Curled Fingers (Index, Middle, Ring, Pinky) -->
+      <!-- Index -->
+      <path d="M56 76 C56 54, 88 52, 92 74 L92 108 C84 114, 62 114, 56 104 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M64 62 Q74 56 84 62" fill="none" stroke="${p.skinHighlight}" stroke-width="4.5" stroke-linecap="round"/>
+
+      <!-- Middle (Tallest Knuckle) -->
+      <path d="M90 68 C90 44, 126 44, 128 68 L128 106 C116 112, 98 112, 90 106 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M98 54 Q110 48 120 55" fill="none" stroke="${p.skinHighlight}" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Ring -->
+      <path d="M126 72 C128 50, 160 52, 160 76 L158 110 C148 116, 132 114, 126 106 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M134 60 Q144 55 152 62" fill="none" stroke="${p.skinHighlight}" stroke-width="4.5" stroke-linecap="round"/>
+
+      <!-- Pinky -->
+      <path d="M158 84 C162 64, 188 68, 186 92 L180 124 C172 130, 160 126, 156 116 Z"
+        fill="${p.skinShadow}" stroke="${p.ink}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M166 76 Q174 73 179 80" fill="none" stroke="${p.skinHighlight}" stroke-width="3.5" stroke-linecap="round"/>
+
+      <!-- Curled Finger Crease Shadow -->
+      <path d="M62 106 Q120 118 176 114" fill="none" stroke="${p.skinDeep}" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Strong Thumb Locked Across Curled Fingers -->
+      <path d="M46 116 C42 98, 62 92, 86 96 L140 106 C158 110, 162 134, 142 144 L88 148 C62 150, 48 136, 46 116 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.8" stroke-linejoin="round"/>
+      <!-- Thumb Cel Shadow -->
+      <path d="M52 128 C58 142, 76 146, 138 140 C148 138, 152 132, 152 126 C136 134, 78 136, 52 128 Z"
+        fill="${p.skinShadow}"/>
+      <!-- Thumb Highlight & Joint Line -->
+      <path d="M64 104 Q96 104 128 111" fill="none" stroke="${p.skinHighlight}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M104 108 Q108 120 104 132" fill="none" stroke="${p.ink}" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Thumbnail -->
+      <path d="M134 114 C146 115, 152 122, 148 132 C142 135, 134 132, 132 124 Z"
+        fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.6"/>
+
+      <!-- Deep shadow under thumb -->
+      <path d="M74 152 Q116 158 156 148" fill="none" stroke="${p.skinDeep}" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+function generateAnimePaperSvg(p, compact = false) {
+  const cls = compact ? 'anime-badge-svg' : 'anime-hand-svg';
+  return `
+  <svg class="${cls}" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
+    <g class="hand-root">
+      ${renderAnimeSleeve(p)}
+
+      <!-- Wrist -->
+      <path d="M74 166 L166 166 L172 200 Q120 208 68 200 Z" fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M75 170 L98 170 L96 198 L71 198 Z" fill="${p.skinShadow}"/>
+
+      <!-- Open Palm Base -->
+      <path d="M62 104 L178 104 L174 168 Q120 182 66 168 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.8" stroke-linejoin="round"/>
+      <!-- Palm Cel Shadow -->
+      <path d="M66 112 L88 112 L92 168 L69 166 Z" fill="${p.skinShadow}"/>
+      <!-- Classic Anime Palm Lines -->
+      <path d="M84 128 Q116 134 144 122" fill="none" stroke="${p.skinDeep}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M98 148 Q128 150 154 136" fill="none" stroke="${p.skinDeep}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M76 146 Q94 154 98 166" fill="none" stroke="${p.skinDeep}" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Thumb (Spread wide to the left) -->
+      <path d="M68 154 L36 134 C20 124, 16 102, 32 94 C44 88, 56 98, 66 114 L76 130 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M26 114 C28 126, 40 134, 68 150 L68 140 C46 128, 36 120, 26 114 Z" fill="${p.skinShadow}"/>
+      <path d="M32 100 C38 96, 46 98, 50 106" fill="none" stroke="${p.skinHighlight}" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Thumb Nail -->
+      <path d="M28 100 C33 95, 41 97, 42 105 C36 109, 29 107, 28 100 Z"
+        fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.3"/>
+
+      <!-- Index Finger -->
+      <path d="M64 112 L54 42 C52 24, 78 20, 82 38 L92 110 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M58 46 L68 110 L76 110 L66 44 Z" fill="${p.skinShadow}"/>
+      <path d="M68 34 L76 76" fill="none" stroke="${p.skinHighlight}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M62 60 Q72 62 81 58" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M66 84 Q76 86 85 82" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M59 34 C62 25, 74 25, 76 34 C72 39, 63 39, 59 34 Z" fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.2"/>
+
+      <!-- Middle Finger (Tallest) -->
+      <path d="M94 108 L92 22 C92 4, 120 4, 120 22 L120 108 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M95 26 L96 106 L104 106 L103 26 Z" fill="${p.skinShadow}"/>
+      <path d="M108 20 L108 70" fill="none" stroke="${p.skinHighlight}" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M97 50 Q106 53 115 50" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M97 78 Q106 81 115 78" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M98 16 C102 8, 112 8, 115 16 C111 21, 102 21, 98 16 Z" fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.2"/>
+
+      <!-- Ring Finger -->
+      <path d="M122 110 L132 36 C134 18, 160 22, 158 40 L148 112 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M134 40 L126 108 L134 109 L142 40 Z" fill="${p.skinShadow}"/>
+      <path d="M146 34 L141 78" fill="none" stroke="${p.skinHighlight}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M133 60 Q143 64 151 61" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M130 84 Q140 88 148 85" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M138 30 C142 22, 152 24, 153 33 C149 38, 141 36, 138 30 Z" fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.2"/>
+
+      <!-- Pinky Finger -->
+      <path d="M150 118 L170 64 C176 48, 200 56, 194 74 L174 130 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M170 68 L153 116 L160 119 L177 70 Z" fill="${p.skinShadow}"/>
+      <path d="M182 64 L170 98" fill="none" stroke="${p.skinHighlight}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M167 84 Q176 89 184 87" fill="none" stroke="${p.skinDeep}" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M176 58 C181 52, 190 56, 190 64 C185 67, 178 64, 176 58 Z" fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.1"/>
+    </g>
+  </svg>`;
+}
+
+function generateAnimeScissorsSvg(p, compact = false) {
+  const cls = compact ? 'anime-badge-svg' : 'anime-hand-svg';
+  return `
+  <svg class="${cls}" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
+    <g class="hand-root">
+      ${renderAnimeSleeve(p)}
+
+      <!-- Wrist -->
+      <path d="M74 166 L166 166 L172 200 Q120 208 68 200 Z" fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M75 170 L98 170 L96 198 L71 198 Z" fill="${p.skinShadow}"/>
+
+      <!-- Extended V-Blades (Drawn Behind Curled Fingers & Thumb) -->
+      <!-- Left Blade (Index Finger angled left) -->
+      <path d="M84 114 L52 34 C46 16, 72 8, 80 26 L112 108 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.6" stroke-linejoin="round"/>
+      <path d="M56 36 L86 112 L94 109 L64 32 Z" fill="${p.skinShadow}"/>
+      <path d="M68 24 L88 74" fill="none" stroke="${p.skinHighlight}" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M64 56 Q76 56 84 49" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M74 82 Q86 82 94 75" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M56 26 C58 17, 69 14, 74 22 C71 29, 61 31, 56 26 Z" fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.2"/>
+
+      <!-- Right Blade (Middle Finger angled right) -->
+      <path d="M108 110 L132 22 C138 4, 166 10, 160 28 L138 114 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.6" stroke-linejoin="round"/>
+      <path d="M134 26 L112 108 L120 110 L142 28 Z" fill="${p.skinShadow}"/>
+      <path d="M148 22 L134 74" fill="none" stroke="${p.skinHighlight}" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M128 52 Q139 56 149 54" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M120 78 Q131 82 141 80" fill="none" stroke="${p.skinDeep}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M138 16 C143 8, 154 11, 155 20 C150 25, 141 23, 138 16 Z" fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.2"/>
+
+      <!-- Palm Base -->
+      <path d="M62 108 C62 94, 174 94, 178 114 L176 164 C172 178, 148 184, 118 184 C84 184, 64 174, 62 154 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.8" stroke-linejoin="round"/>
+      <path d="M65 114 L86 114 L88 174 L67 166 Z" fill="${p.skinShadow}"/>
+
+      <!-- Curled Ring & Pinky Fingers -->
+      <path d="M128 106 C132 90, 160 92, 160 112 L156 144 C146 150, 132 146, 128 134 Z"
+        fill="${p.skinShadow}" stroke="${p.ink}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M156 114 C160 98, 184 102, 182 122 L176 152 C166 158, 156 152, 154 140 Z"
+        fill="${p.skinShadow}" stroke="${p.ink}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M136 102 Q146 98 152 104" fill="none" stroke="${p.skinHighlight}" stroke-width="3.5" stroke-linecap="round"/>
+
+      <!-- Thumb Locking Over Ring Finger -->
+      <path d="M68 122 C66 106, 86 102, 112 108 L142 118 C156 124, 156 144, 138 150 L96 152 C76 152, 68 138, 68 122 Z"
+        fill="${p.skinBase}" stroke="${p.ink}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path d="M74 134 C82 146, 104 148, 138 144 C144 142, 148 138, 148 132 C132 138, 94 140, 74 134 Z"
+        fill="${p.skinShadow}"/>
+      <path d="M84 114 Q112 114 132 124" fill="none" stroke="${p.skinHighlight}" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M134 124 C144 124, 149 131, 145 138 C139 141, 133 138, 132 130 Z"
+        fill="${p.nailFill}" stroke="${p.ink}" stroke-width="2.4"/>
+
+      <!-- Palm crease -->
+      <path d="M88 160 Q120 166 152 156" fill="none" stroke="${p.skinDeep}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+</script>
+  <script>
+/**
+ * CLASSIC ANIME SOUND SYNTHESIZER (Web Audio API)
+ * Taiko drums, woodblock clacks, wind-slash whooshes, and brass-style victory fanfare.
+ * Zero external audio files required — 100% reliable and CORS-free.
+ */
+
+class SoundController {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+
+  initContext() {
+    try {
+      if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    } catch (e) {
+      this.ctx = null;
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  playHover() {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const now = this.ctx.currentTime;
+
+      // Crisp wooden clack
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(920, now + 0.035);
+
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.04);
+    } catch (e) {}
+  }
+
+  playSelect() {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      // Warm anime parchment/wood snap
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(493.88, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.045);
+
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } catch (e) {}
+  }
+
+  playShake(count = 1) {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+
+      // Deep Taiko drum body thump + rising tension pitch
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const baseFreq = 115 + (count * 28);
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq * 1.6, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.19);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.22);
+
+      // Subtle rim/whoosh accent
+      this.playWindWhoosh(now, 0.14, 550 + count * 180, 0.06);
+    } catch (e) {}
+  }
+
+  playThrow() {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      // Dramatic anime gale / punch sweep
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(130, now + 0.26);
+
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+
+      this.playWindWhoosh(now, 0.24, 1600, 0.13);
+    } catch (e) {}
+  }
+
+  playWindWhoosh(startTime, duration, cutoffFreq, peakGain) {
+    try {
+      if (!this.ctx) return;
+      const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(1.4, startTime);
+      filter.frequency.setValueAtTime(cutoffFreq * 0.5, startTime);
+      filter.frequency.exponentialRampToValueAtTime(cutoffFreq, startTime + duration * 0.45);
+      filter.frequency.exponentialRampToValueAtTime(220, startTime + duration);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(peakGain, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      noise.start(startTime);
+      noise.stop(startTime + duration);
+    } catch (e) {}
+  }
+
+  playClash() {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } catch (e) {}
+  }
+
+  playVictory() {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      // Classic shonen adventure brass-style chord fanfare (G4 -> B4 -> D5 -> G5)
+      const notes = [
+        { f: 392.00, d: 0.11 },
+        { f: 493.88, d: 0.11 },
+        { f: 587.33, d: 0.11 },
+        { f: 783.99, d: 0.38 }
+      ];
+
+      let time = this.ctx.currentTime + 0.04;
+      notes.forEach((note) => {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(note.f, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1900, time);
+        filter.frequency.exponentialRampToValueAtTime(900, time + note.d);
+
+        gain.gain.setValueAtTime(0.12, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + note.d);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(time);
+        osc.stop(time + note.d);
+
+        time += note.d * 0.88;
+      });
+    } catch (e) {}
+  }
+
+  playDraw() {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      const notes = [
+        { f: 440, d: 0.14 },
+        { f: 440, d: 0.26 }
+      ];
+
+      let time = this.ctx.currentTime + 0.04;
+      notes.forEach((note) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(note.f, time);
+
+        gain.gain.setValueAtTime(0.14, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + note.d);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(time);
+        osc.stop(time + note.d);
+
+        time += note.d * 0.82;
+      });
+    } catch (e) {}
+  }
+
+  playTryAgain() {
+    try {
+      if (this.muted) return;
+      this.initContext();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime + 0.04;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(293.66, now);
+      osc.frequency.exponentialRampToValueAtTime(196.00, now + 0.24);
+
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.26);
+    } catch (e) {}
+  }
+}
+
+window.sounds = new SoundController();
+
+// Android & Mobile Touch Unlocker
+if (typeof window !== 'undefined') {
+  const unlockMobileAudio = () => {
+    if (window.sounds) {
+      window.sounds.initContext();
+    }
+    window.removeEventListener('touchstart', unlockMobileAudio);
+    window.removeEventListener('touchend', unlockMobileAudio);
+    window.removeEventListener('pointerdown', unlockMobileAudio);
+  };
+  window.addEventListener('touchstart', unlockMobileAudio, { passive: true });
+  window.addEventListener('touchend', unlockMobileAudio, { passive: true });
+  window.addEventListener('pointerdown', unlockMobileAudio, { passive: true });
+}
+
+</script>
+  <script>
+/**
+ * JANKEN - CORE GAME LOGIC & ANIMATION CONTROLLER
+ * Preserves the exact 3D hand swing choreography with classic 90s anime cel-shaded art.
+ */
+
+const state = {
+  playerWins: 0,
+  draws: 0,
+  streak: 0,
+  bestStreak: 0,
+  totalRounds: 0,
+  isPlaying: false,
+  muted: false
+};
+
+const MOVES = ['rock', 'paper', 'scissors'];
+
+function getElements() {
+  return {
+    playerHandVisual: document.getElementById('player-hand-visual'),
+    computerHandVisual: document.getElementById('computer-hand-visual'),
+    playerHandRig: document.getElementById('player-hand-rig'),
+    computerHandRig: document.getElementById('computer-hand-rig'),
+    battleArena: document.getElementById('battle-arena'),
+    impactBurst: document.getElementById('impact-burst'),
+    shockwave: document.getElementById('shockwave'),
+
+    countdownCallout: document.getElementById('countdown-callout'),
+    resultBanner: document.getElementById('result-banner'),
+    resultMain: document.getElementById('result-main'),
+    resultSub: document.getElementById('result-sub'),
+    roundLogStrip: document.getElementById('round-log-strip'),
+
+    valPlayerWins: document.getElementById('val-player-wins'),
+    valDraws: document.getElementById('val-draws'),
+    valStreak: document.getElementById('val-streak'),
+
+    btnRock: document.getElementById('btn-rock'),
+    btnPaper: document.getElementById('btn-paper'),
+    btnScissors: document.getElementById('btn-scissors'),
+    btnIconRock: document.getElementById('btn-icon-rock'),
+    btnIconPaper: document.getElementById('btn-icon-paper'),
+    btnIconScissors: document.getElementById('btn-icon-scissors'),
+    moveButtons: document.querySelectorAll('.move-btn'),
+    btnMute: document.getElementById('btn-mute'),
+    btnReset: document.getElementById('btn-reset'),
+    btnHelp: document.getElementById('btn-help'),
+
+    helpModal: document.getElementById('help-modal'),
+    btnModalClose: document.getElementById('modal-close')
+  };
+}
+
+function initGame() {
+  loadStoredStats();
+  renderMoveButtonIcons();
+  renderDefaultHands();
+  bindEvents();
+  updateScoreboardUI();
+}
+window.initGame = initGame;
+
+function renderMoveButtonIcons() {
+  const el = getElements();
+  if (!window.createMoveBadgeSvg) return;
+  if (el.btnIconRock) el.btnIconRock.innerHTML = window.createMoveBadgeSvg('rock');
+  if (el.btnIconPaper) el.btnIconPaper.innerHTML = window.createMoveBadgeSvg('paper');
+  if (el.btnIconScissors) el.btnIconScissors.innerHTML = window.createMoveBadgeSvg('scissors');
+}
+
+function loadStoredStats() {
+  try {
+    const saved = localStorage.getItem('rps_anime_grandline_stats');
+    if (saved) {
+      const data = JSON.parse(saved);
+      state.playerWins = data.playerWins || 0;
+      state.draws = data.draws || 0;
+      state.streak = data.streak || 0;
+      state.bestStreak = data.bestStreak || 0;
+      state.totalRounds = data.totalRounds || 0;
+    }
+  } catch (e) {
+    console.warn('Could not read from localStorage', e);
+  }
+}
+
+function saveStats() {
+  try {
+    localStorage.setItem('rps_anime_grandline_stats', JSON.stringify({
+      playerWins: state.playerWins,
+      draws: state.draws,
+      streak: state.streak,
+      bestStreak: state.bestStreak,
+      totalRounds: state.totalRounds
+    }));
+  } catch (e) {
+    console.warn('Could not write to localStorage', e);
+  }
+}
+
+function renderDefaultHands() {
+  const el = getElements();
+  if (window.createHandSvg) {
+    if (el.playerHandVisual) el.playerHandVisual.innerHTML = window.createHandSvg('rock', 'player');
+    if (el.computerHandVisual) el.computerHandVisual.innerHTML = window.createHandSvg('rock', 'computer');
+  }
+
+  if (el.playerHandRig) el.playerHandRig.className = 'hand-rig hand-player idle';
+  if (el.computerHandRig) el.computerHandRig.className = 'hand-rig hand-computer idle';
+}
+
+function bindEvents() {
+  const el = getElements();
+
+  if (el.btnRock) el.btnRock.onclick = () => handleMoveSelect('rock');
+  if (el.btnPaper) el.btnPaper.onclick = () => handleMoveSelect('paper');
+  if (el.btnScissors) el.btnScissors.onclick = () => handleMoveSelect('scissors');
+
+  el.moveButtons.forEach(btn => {
+    btn.onmouseenter = () => {
+      if (window.sounds) window.sounds.playHover();
+    };
+  });
+
+  if (el.btnMute) {
+    el.btnMute.onclick = () => {
+      if (window.sounds) {
+        const isMuted = window.sounds.toggleMute();
+        state.muted = isMuted;
+        el.btnMute.innerHTML = isMuted ? '🔇 SOUND OFF' : '🔊 SOUND ON';
+      }
+    };
+  }
+
+  if (el.btnReset) {
+    el.btnReset.onclick = () => {
+      if (confirm('Reset your bounty wins and streak?')) {
+        state.playerWins = 0;
+        state.draws = 0;
+        state.streak = 0;
+        saveStats();
+        updateScoreboardUI();
+        if (window.sounds) window.sounds.playTryAgain();
+      }
+    };
+  }
+
+  if (el.btnHelp && el.helpModal) {
+    el.btnHelp.onclick = () => {
+      el.helpModal.classList.add('active');
+      if (window.sounds) window.sounds.playSelect();
+    };
+  }
+
+  if (el.btnModalClose && el.helpModal) {
+    el.btnModalClose.onclick = () => {
+      el.helpModal.classList.remove('active');
+      if (window.sounds) window.sounds.playHover();
+    };
+  }
+
+  if (el.helpModal) {
+    el.helpModal.onclick = (e) => {
+      if (e.target === el.helpModal) {
+        el.helpModal.classList.remove('active');
+      }
+    };
+  }
+
+  // Keyboard Shortcuts: 1/R (Rock), 2/P (Paper), 3/S (Scissors), M (Mute)
+  window.onkeydown = (e) => {
+    if (state.isPlaying) return;
+    const key = e.key.toLowerCase();
+    const code = e.code;
+
+    if (key === '1' || key === 'r' || code === 'Digit1' || code === 'Numpad1' || code === 'KeyR') {
+      e.preventDefault();
+      handleMoveSelect('rock');
+    } else if (key === '2' || key === 'p' || code === 'Digit2' || code === 'Numpad2' || code === 'KeyP') {
+      e.preventDefault();
+      handleMoveSelect('paper');
+    } else if (key === '3' || key === 's' || code === 'Digit3' || code === 'Numpad3' || code === 'KeyS') {
+      e.preventDefault();
+      handleMoveSelect('scissors');
+    } else if (key === 'm' || code === 'KeyM') {
+      if (el.btnMute) el.btnMute.click();
+    }
+  };
+}
+
+function updateScoreboardUI(bumpedKey = null) {
+  const el = getElements();
+  if (el.valPlayerWins) el.valPlayerWins.textContent = state.playerWins;
+  if (el.valDraws) el.valDraws.textContent = state.draws;
+  if (el.valStreak) el.valStreak.textContent = state.streak;
+
+  if (bumpedKey) {
+    const target = bumpedKey === 'win' ? el.valPlayerWins : el.valDraws;
+    if (target) {
+      target.classList.add('bump');
+      setTimeout(() => target.classList.remove('bump'), 300);
+    }
+  }
+}
+
+/**
+ * MAIN MOVE SELECTION & ANIMATION CHOREOGRAPHY
+ */
+async function handleMoveSelect(playerMove) {
+  if (state.isPlaying) return;
+  state.isPlaying = true;
+
+  const safetyTimeout = setTimeout(() => {
+    state.isPlaying = false;
+    const el = getElements();
+    el.moveButtons.forEach(btn => btn.disabled = false);
+  }, 3500);
+
+  const el = getElements();
+  if (window.sounds) window.sounds.playSelect();
+
+  el.moveButtons.forEach(btn => {
+    btn.disabled = true;
+    btn.classList.toggle('selected', btn.dataset.move === playerMove);
+  });
+
+  if (el.resultBanner) {
+    el.resultBanner.className = 'result-banner';
+    el.resultBanner.classList.remove('show');
+  }
+
+  // Start both hands as clenched fists for the 1-2-3 swing
+  if (window.createHandSvg) {
+    if (el.playerHandVisual) el.playerHandVisual.innerHTML = window.createHandSvg('rock', 'player');
+    if (el.computerHandVisual) el.computerHandVisual.innerHTML = window.createHandSvg('rock', 'computer');
+  }
+
+  if (el.playerHandRig) el.playerHandRig.className = 'hand-rig hand-player';
+  if (el.computerHandRig) el.computerHandRig.className = 'hand-rig hand-computer';
+
+  const computerMove = MOVES[Math.floor(Math.random() * MOVES.length)];
+
+  // --- BEAT 1: "ROCK!" ---
+  showAnnouncer('ROCK!', 'pop-1');
+  triggerHandShake('shake-1', 1);
+  await delay(480);
+
+  // --- BEAT 2: "PAPER!" ---
+  showAnnouncer('PAPER!', 'pop-2');
+  triggerHandShake('shake-2', 2);
+  await delay(480);
+
+  // --- BEAT 3: "SCISSORS!" ---
+  showAnnouncer('SCISSORS!', 'pop-3');
+  triggerHandShake('shake-3', 3);
+  await delay(480);
+
+  // --- BEAT 4: "SHOOT!" & THROW ---
+  showAnnouncer('SHOOT!', 'pop-shoot');
+  if (window.sounds) window.sounds.playThrow();
+
+  if (el.playerHandRig) el.playerHandRig.className = 'hand-rig hand-player shoot';
+  if (el.computerHandRig) el.computerHandRig.className = 'hand-rig hand-computer shoot';
+
+  // Mid-throw (250ms): reveal chosen move shapes
+  await delay(250);
+  if (window.createHandSvg) {
+    if (el.playerHandVisual) el.playerHandVisual.innerHTML = window.createHandSvg(playerMove, 'player');
+    if (el.computerHandVisual) el.computerHandVisual.innerHTML = window.createHandSvg(computerMove, 'computer');
+  }
+
+  // Hold at peak, then evaluate
+  await delay(350);
+  evaluateRound(playerMove, computerMove);
+
+  await delay(900);
+  if (el.resultBanner) el.resultBanner.classList.remove('show');
+  resetToIdle();
+  clearTimeout(safetyTimeout);
+  state.isPlaying = false;
+  el.moveButtons.forEach(btn => {
+    btn.disabled = false;
+    btn.classList.remove('selected');
+  });
+}
+window.handleMoveSelect = handleMoveSelect;
+
+function triggerHandShake(animationClass, count) {
+  const el = getElements();
+  if (el.playerHandRig) el.playerHandRig.className = `hand-rig hand-player ${animationClass}`;
+  if (el.computerHandRig) el.computerHandRig.className = `hand-rig hand-computer ${animationClass}`;
+  if (window.sounds) window.sounds.playShake(count);
+}
+
+function showAnnouncer(text, modifierClass) {
+  const el = getElements();
+  if (el.countdownCallout) {
+    el.countdownCallout.textContent = text;
+    el.countdownCallout.className = `countdown-callout show ${modifierClass}`;
+  }
+}
+
+/**
+ * Evaluate Round Results:
+ * STRICT RULE: Only mention player wins and draws. Never mention computer wins.
+ */
+function evaluateRound(playerMove, computerMove) {
+  state.totalRounds++;
+  let outcome = 'loss';
+
+  if (playerMove === computerMove) {
+    outcome = 'draw';
+  } else if (
+    (playerMove === 'rock' && computerMove === 'scissors') ||
+    (playerMove === 'paper' && computerMove === 'rock') ||
+    (playerMove === 'scissors' && computerMove === 'paper')
+  ) {
+    outcome = 'win';
+  } else {
+    outcome = 'loss';
+  }
+
+  const el = getElements();
+  if (el.countdownCallout) el.countdownCallout.className = 'countdown-callout';
+
+  if (outcome === 'win') {
+    state.playerWins++;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+    if (window.sounds) window.sounds.playVictory();
+    if (el.playerHandRig) el.playerHandRig.classList.add('hand-winner');
+
+    if (el.resultMain) el.resultMain.textContent = 'VICTORY! 🏆';
+    if (el.resultSub) el.resultSub.textContent = `${capitalize(playerMove)} overwhelms ${capitalize(computerMove)}! +1 Bounty Win`;
+    if (el.resultBanner) el.resultBanner.className = 'result-banner show win';
+
+    updateScoreboardUI('win');
+    addLogEntry('win', `Duel ${state.totalRounds}: Victory (${getEmoji(playerMove)} vs ${getEmoji(computerMove)})`);
+
+  } else if (outcome === 'draw') {
+    state.draws++;
+    if (window.sounds) window.sounds.playDraw();
+
+    if (el.resultMain) el.resultMain.textContent = "EVEN CLASH! 🤝";
+    if (el.resultSub) el.resultSub.textContent = `Both threw ${capitalize(playerMove)}! Deadlocked!`;
+    if (el.resultBanner) el.resultBanner.className = 'result-banner show draw';
+
+    updateScoreboardUI('draw');
+    addLogEntry('draw', `Duel ${state.totalRounds}: Clash Draw (${getEmoji(playerMove)} vs ${getEmoji(computerMove)})`);
+
+  } else {
+    // STRICT RULE: Never mention computer wins!
+    state.streak = 0;
+    if (window.sounds) window.sounds.playTryAgain();
+
+    if (el.resultMain) el.resultMain.textContent = 'ROUND OVER! ⚡';
+    if (el.resultSub) el.resultSub.textContent = `${capitalize(computerMove)} parries ${capitalize(playerMove)}. Strike again!`;
+    if (el.resultBanner) el.resultBanner.className = 'result-banner show try-again';
+
+    updateScoreboardUI();
+    addLogEntry('try-again', `Duel ${state.totalRounds}: Round Done (${getEmoji(playerMove)} vs ${getEmoji(computerMove)})`);
+  }
+
+  saveStats();
+}
+
+function resetToIdle() {
+  const el = getElements();
+  if (el.playerHandRig) el.playerHandRig.className = 'hand-rig hand-player idle';
+  if (el.computerHandRig) el.computerHandRig.className = 'hand-rig hand-computer idle';
+}
+
+function addLogEntry(type, text) {
+  const el = getElements();
+  if (!el.roundLogStrip) return;
+
+  const tag = document.createElement('span');
+  tag.className = `log-tag ${type}`;
+  tag.textContent = text;
+  el.roundLogStrip.prepend(tag);
+
+  while (el.roundLogStrip.children.length > 8) {
+    el.roundLogStrip.removeChild(el.roundLogStrip.lastChild);
+  }
+}
+
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function getEmoji(move) {
+  if (move === 'rock') return '✊';
+  if (move === 'paper') return '🖐️';
+  if (move === 'scissors') return '✌️';
+  return '✊';
+}
+
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initGame);
+} else {
+  initGame();
+}
+
+</script>
+</body>
+
+</html>

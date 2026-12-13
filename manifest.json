@@ -1,0 +1,18 @@
+{
+  "name": "JANKEN",
+  "short_name": "JANKEN",
+  "description": "Classic 90s One Piece inspired anime Rock Paper Scissors with cel-shaded hand animations",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2239",
+  "theme_color": "#0b2239",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

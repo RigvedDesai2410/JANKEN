@@ -1,0 +1,1195 @@
+/* ==========================================================================
+   JANKEN - CLASSIC 90s ONE PIECE ANIME UI
+   Same 3D Perspective Hand Swing Choreography + Vintage Cel-Shaded Aesthetic
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;800;900&display=swap');
+
+:root {
+  --ink: #14100d;
+  --parchment: #f4e2b8;
+  --parchment-dark: #e2c588;
+  --wood-dark: #3b2212;
+  --wood-mid: #5e381e;
+  --wood-light: #875530;
+  --ocean-deep: #0b2239;
+  --ocean-mid: #164670;
+  --ocean-teal: #1d9a94;
+  --pirate-red: #d92b2b;
+  --straw-gold: #f7c948;
+  --sunset-amber: #f58231;
+  --text-ink: #1c130c;
+  --text-cream: #fff7e2;
+  --comic-shadow: 4px 4px 0px #14100d;
+  --comic-shadow-sm: 2px 2px 0px #14100d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ocean-deep);
+  font-family: 'Nunito', 'Trebuchet MS', sans-serif;
+  color: var(--text-cream);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Vintage 90s Cel Film Grain & Warm Edge Vignette */
+.cel-grain-overlay {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 55%, rgba(16, 10, 5, 0.42) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 240, 200, 0.018) 0px, rgba(0, 0, 0, 0.02) 2px, transparent 4px);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100%;
+  height: 100dvh;
+  background: linear-gradient(180deg, #3c7fb8 0%, #7db7de 38%, #f9cd76 58%, #103557 59%, #0b2239 100%);
+  position: relative;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ==========================================================================
+   HEADER HUD - SHIP TIMBER & WANTED POSTER PLAQUES
+   ========================================================================== */
+.anime-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 60px),
+    linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 45%, var(--wood-dark) 100%);
+  border-bottom: 4px solid var(--ink);
+  box-shadow: 0 5px 0 rgba(20, 16, 13, 0.45);
+  z-index: 100;
+  gap: 12px;
+}
+
+.title-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.straw-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(2px 2px 0 #14100d);
+  animation: hat-bob 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes hat-bob {
+  from { transform: rotate(-4deg) translateY(0); }
+  to { transform: rotate(4deg) translateY(-2px); }
+}
+
+.title-text-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.title-eyebrow {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--straw-gold);
+  text-shadow: 1.5px 1.5px 0 var(--ink);
+  margin-bottom: 2px;
+}
+
+.title-badge h1 {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: var(--parchment);
+  -webkit-text-stroke: 1.4px var(--ink);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+/* Scoreboard: Strictly Player Wins, Draws, and Streaks (Parchment Wanted Plaques) */
+.hud-scores {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 5px 12px;
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: var(--comic-shadow-sm);
+  position: relative;
+}
+
+.score-box::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: 1px dashed rgba(94, 56, 30, 0.35);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.score-box.player-wins {
+  border-bottom: 4px solid #c28816;
+}
+
+.score-box.player-wins .score-label {
+  color: #8a4b08;
+}
+
+.score-box.draws {
+  border-bottom: 4px solid #136864;
+}
+
+.score-box.draws .score-label {
+  color: #0e524f;
+}
+
+.score-box.streak {
+  border-bottom: 4px solid #9c1919;
+}
+
+.score-box.streak .score-label {
+  color: #a81818;
+}
+
+.score-label {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+
+.score-val {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 22px;
+  line-height: 1.05;
+  color: var(--ink);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.score-val.bump {
+  transform: scale(1.42) rotate(-4deg);
+  color: var(--pirate-red);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  color: var(--ink);
+  padding: 7px 11px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: #fff3d1;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ==========================================================================
+   3D BATTLE ARENA - PAINTED GRAND LINE SKY & WOODEN SHIP DECK
+   ========================================================================== */
+.battle-arena {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  perspective: 1000px;
+  perspective-origin: 50% 60%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hand-Painted 90s Anime Sky & Ocean Horizon */
+.anime-sky-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.anime-sun {
+  position: absolute;
+  top: 12%;
+  right: 18%;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d6 0%, #ffd257 65%, rgba(245, 130, 49, 0) 100%);
+  box-shadow: 0 0 45px rgba(255, 210, 87, 0.65);
+  opacity: 0.9;
+}
+
+.anime-cloud {
+  position: absolute;
+  background: #fff7e2;
+  border: 3px solid rgba(20, 16, 13, 0.25);
+  border-radius: 999px;
+  box-shadow: inset 0 -6px 0 #e6d4b3;
+  opacity: 0.85;
+}
+
+.anime-cloud::before,
+.anime-cloud::after {
+  content: '';
+  position: absolute;
+  background: #fff7e2;
+  border-radius: 50%;
+}
+
+.cloud-1 {
+  top: 10%;
+  left: 8%;
+  width: 120px;
+  height: 36px;
+  animation: cloud-drift 28s linear infinite;
+}
+.cloud-1::before { width: 52px; height: 48px; top: -22px; left: 18px; }
+.cloud-1::after { width: 40px; height: 38px; top: -15px; left: 58px; }
+
+.cloud-2 {
+  top: 20%;
+  right: 10%;
+  width: 96px;
+  height: 28px;
+  animation: cloud-drift-rev 34s linear infinite;
+}
+.cloud-2::before { width: 42px; height: 38px; top: -18px; left: 16px; }
+.cloud-2::after { width: 32px; height: 30px; top: -12px; left: 46px; }
+
+@keyframes cloud-drift {
+  0% { transform: translateX(-20px); }
+  50% { transform: translateX(35px); }
+  100% { transform: translateX(-20px); }
+}
+
+@keyframes cloud-drift-rev {
+  0% { transform: translateX(20px); }
+  50% { transform: translateX(-30px); }
+  100% { transform: translateX(20px); }
+}
+
+.ocean-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44%;
+  height: 18%;
+  background: linear-gradient(180deg, #1b5e91 0%, #0e385c 60%, #092238 100%);
+  border-top: 3px solid #14100d;
+  box-shadow: inset 0 6px 0 rgba(162, 222, 255, 0.35);
+}
+
+/* 3D Perspective Ship Deck Planks */
+.arena-floor {
+  position: absolute;
+  width: 170%;
+  height: 125%;
+  bottom: -26%;
+  left: -35%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(20, 16, 13, 0.28) 0px,
+      rgba(20, 16, 13, 0.28) 3px,
+      transparent 3px,
+      transparent 68px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 214, 153, 0.07) 0px,
+      rgba(255, 214, 153, 0.07) 2px,
+      transparent 2px,
+      transparent 34px
+    ),
+    linear-gradient(180deg, #8c5932 0%, #6d4121 55%, #4a2a14 100%);
+  border-top: 6px solid var(--ink);
+  transform: rotateX(65deg);
+  transform-origin: bottom center;
+  pointer-events: none;
+  box-shadow: inset 0 18px 35px rgba(255, 200, 110, 0.16);
+}
+
+/* Painted Compass / Rope Battle Ring on the Deck */
+.arena-ring {
+  position: absolute;
+  width: 340px;
+  height: 190px;
+  border: 5px dashed rgba(247, 201, 72, 0.6);
+  border-radius: 50%;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotateX(60deg);
+  pointer-events: none;
+  box-shadow:
+    0 0 0 8px rgba(20, 16, 13, 0.2),
+    inset 0 0 30px rgba(247, 201, 72, 0.18);
+}
+
+/* CLASH ZONE (effects disabled cleanly like original) */
+.clash-zone {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.impact-burst,
+.shockwave {
+  display: none;
+}
+
+/* -------------------------------------------------------------
+   HAND RIGS & HUMAN MOTION CHOREOGRAPHY (PRESERVED FROM ORIGINAL)
+   ------------------------------------------------------------- */
+
+.hand-rig {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hand-visual {
+  width: 260px;
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  filter: drop-shadow(5px 9px 0 rgba(20, 16, 13, 0.45));
+}
+
+.hand-visual svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 1. PLAYER'S HAND (Anchored from Center, Offset to Bottom-Right) */
+.hand-player {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: -120px;
+  margin-top: -150px;
+  transform-origin: center center;
+  z-index: 25;
+  transform: translate3d(120px, 170px, 40px) rotateZ(-15deg) scale(1.15);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Mirror visual sprite for Player so it is an anatomically correct RIGHT hand */
+.hand-player .hand-visual {
+  transform: scaleX(-1);
+}
+
+.hand-player.idle {
+  animation: player-breathe 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes player-breathe {
+  0% {
+    transform: translate3d(120px, 170px, 40px) rotateZ(-15deg) scale(1.15);
+  }
+  100% {
+    transform: translate3d(115px, 162px, 35px) rotateZ(-14deg) scale(1.13);
+  }
+}
+
+/* 2. COMPUTER'S HAND (Anchored from Center, Fully On-Screen at Top-Left) */
+.hand-computer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: -120px;
+  margin-top: -150px;
+  transform-origin: center center;
+  z-index: 20;
+  transform: translate3d(-120px, -170px, 0px) rotateZ(165deg) scale(1.0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hand-computer.idle {
+  animation: computer-breathe 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes computer-breathe {
+  0% {
+    transform: translate3d(-120px, -170px, 0px) rotateZ(165deg) scale(1.0);
+  }
+  100% {
+    transform: translate3d(-115px, -162px, 0px) rotateZ(166deg) scale(1.02);
+  }
+}
+
+/* -------------------------------------------------------------
+   THE REALISTIC HUMAN HAND SHAKE & THROW ANIMATIONS
+   Rhythm: 1 (Rock) -> 2 (Paper) -> 3 (Scissors) -> SHOOT!
+   ------------------------------------------------------------- */
+
+.hand-player.shake-1 {
+  animation: player-pump-1 0.45s ease-in-out forwards;
+}
+
+.hand-player.shake-2 {
+  animation: player-pump-2 0.45s ease-in-out forwards;
+}
+
+.hand-player.shake-3 {
+  animation: player-pump-3 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.hand-player.shoot {
+  animation: player-shoot-throw 0.6s cubic-bezier(0.15, 0.85, 0.35, 1.2) forwards;
+}
+
+@keyframes player-pump-1 {
+  0% {
+    transform: translate3d(120px, 170px, 40px) rotateZ(-15deg) scale(1.15);
+  }
+  35% {
+    transform: translate3d(150px, 210px, 70px) rotateZ(-20deg) scale(1.22);
+  }
+  80% {
+    transform: translate3d(60px, 100px, 20px) rotateZ(-9deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(100px, 150px, 35px) rotateZ(-13deg) scale(1.12);
+  }
+}
+
+@keyframes player-pump-2 {
+  0% {
+    transform: translate3d(100px, 150px, 35px) rotateZ(-13deg) scale(1.12);
+  }
+  35% {
+    transform: translate3d(160px, 220px, 80px) rotateZ(-22deg) scale(1.25);
+  }
+  80% {
+    transform: translate3d(40px, 80px, 10px) rotateZ(-7deg) scale(1.05);
+  }
+  100% {
+    transform: translate3d(90px, 140px, 30px) rotateZ(-12deg) scale(1.1);
+  }
+}
+
+@keyframes player-pump-3 {
+  0% {
+    transform: translate3d(90px, 140px, 30px) rotateZ(-12deg) scale(1.1);
+  }
+  45% {
+    transform: translate3d(175px, 240px, 95px) rotateZ(-26deg) scale(1.3);
+  }
+  100% {
+    transform: translate3d(160px, 225px, 85px) rotateZ(-24deg) scale(1.26);
+  }
+}
+
+@keyframes player-shoot-throw {
+  0% {
+    transform: translate3d(160px, 225px, 85px) rotateZ(-24deg) scale(1.26);
+  }
+  60% {
+    transform: translate3d(50px, 90px, 15px) rotateZ(-8deg) scale(1.09);
+  }
+  100% {
+    transform: translate3d(60px, 95px, 10px) rotateZ(-8deg) scale(1.09);
+  }
+}
+
+.hand-computer.shake-1 {
+  animation: comp-pump-1 0.45s ease-in-out forwards;
+}
+
+.hand-computer.shake-2 {
+  animation: comp-pump-2 0.45s ease-in-out forwards;
+}
+
+.hand-computer.shake-3 {
+  animation: comp-pump-3 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.hand-computer.shoot {
+  animation: comp-shoot-throw 0.6s cubic-bezier(0.15, 0.85, 0.35, 1.2) forwards;
+}
+
+@keyframes comp-pump-1 {
+  0% {
+    transform: translate3d(-120px, -170px, 0px) rotateZ(165deg) scale(1.0);
+  }
+  35% {
+    transform: translate3d(-150px, -210px, -30px) rotateZ(160deg) scale(0.92);
+  }
+  80% {
+    transform: translate3d(-60px, -100px, 10px) rotateZ(171deg) scale(1.02);
+  }
+  100% {
+    transform: translate3d(-100px, -150px, 0px) rotateZ(167deg) scale(0.97);
+  }
+}
+
+@keyframes comp-pump-2 {
+  0% {
+    transform: translate3d(-100px, -150px, 0px) rotateZ(167deg) scale(0.97);
+  }
+  35% {
+    transform: translate3d(-160px, -220px, -40px) rotateZ(158deg) scale(0.9);
+  }
+  80% {
+    transform: translate3d(-40px, -80px, 15px) rotateZ(173deg) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-90px, -140px, 0px) rotateZ(168deg) scale(0.98);
+  }
+}
+
+@keyframes comp-pump-3 {
+  0% {
+    transform: translate3d(-90px, -140px, 0px) rotateZ(168deg) scale(0.98);
+  }
+  45% {
+    transform: translate3d(-175px, -240px, -50px) rotateZ(154deg) scale(0.86);
+  }
+  100% {
+    transform: translate3d(-160px, -225px, -40px) rotateZ(156deg) scale(0.89);
+  }
+}
+
+@keyframes comp-shoot-throw {
+  0% {
+    transform: translate3d(-160px, -225px, -40px) rotateZ(156deg) scale(0.89);
+  }
+  60% {
+    transform: translate3d(-50px, -90px, 10px) rotateZ(172deg) scale(1.03);
+  }
+  100% {
+    transform: translate3d(-60px, -95px, 5px) rotateZ(172deg) scale(1.03);
+  }
+}
+
+/* Victory Hand Golden Aura */
+.hand-winner {
+  filter: drop-shadow(0 0 22px rgba(247, 201, 72, 0.95)) drop-shadow(0 0 42px rgba(245, 130, 49, 0.65)) !important;
+}
+
+/* ==========================================================================
+   ANIME EPISODE ANNOUNCER & WANTED-POSTER RESULT BANNER
+   ========================================================================== */
+.announcer-container {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 60;
+  pointer-events: none;
+  width: 90%;
+  max-width: 480px;
+}
+
+.countdown-callout {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 46px;
+  color: #fff;
+  letter-spacing: 4px;
+  -webkit-text-stroke: 2.2px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink), 0 0 18px rgba(247, 201, 72, 0.75);
+  opacity: 0;
+  transform: scale(0.55) rotate(-4deg);
+  transition: all 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.countdown-callout.show {
+  opacity: 1;
+  transform: scale(1.1) rotate(-2deg);
+}
+
+.countdown-callout.pop-1 { color: #7ae7e0; }
+.countdown-callout.pop-2 { color: var(--straw-gold); }
+.countdown-callout.pop-3 { color: #ff6b6b; }
+.countdown-callout.pop-shoot {
+  font-size: 56px;
+  color: var(--straw-gold);
+  animation: shoot-flash 0.25s alternate infinite;
+}
+
+@keyframes shoot-flash {
+  from { transform: scale(1.12) rotate(-2deg); filter: drop-shadow(0 0 8px #f7c948); }
+  to { transform: scale(1.22) rotate(2deg); filter: drop-shadow(0 0 22px #d92b2b); }
+}
+
+.result-banner {
+  margin-top: 6px;
+  padding: 10px 24px;
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: var(--comic-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translateY(-18px) scale(0.9);
+  transition: all 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-align: center;
+}
+
+.result-banner.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.result-main {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: var(--ink);
+}
+
+.result-sub {
+  font-size: 12px;
+  font-weight: 800;
+  color: #4d321b;
+  letter-spacing: 0.4px;
+}
+
+.result-banner.win {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--straw-gold), 6px 6px 0 var(--ink);
+}
+.result-banner.win .result-main {
+  color: #0e6b66;
+}
+
+.result-banner.draw {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px #4ea8de, 6px 6px 0 var(--ink);
+}
+.result-banner.draw .result-main {
+  color: #9e5a08;
+}
+
+.result-banner.try-again {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--pirate-red), 6px 6px 0 var(--ink);
+}
+.result-banner.try-again .result-main {
+  color: #b81d1d;
+}
+
+/* ==========================================================================
+   BOTTOM CAPTAIN'S CONTROL DOCK & WANTED MOVE CARDS
+   ========================================================================== */
+.player-controls-dock {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 60px),
+    linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+  border-top: 4px solid var(--ink);
+  padding: 12px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 -5px 0 rgba(20, 16, 13, 0.35);
+  z-index: 100;
+}
+
+.controls-instruction {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 17px;
+  color: var(--straw-gold);
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.move-buttons-group {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+.move-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 10px 8px;
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 3.5px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 6px 0 var(--ink), 0 10px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.14s ease, background 0.14s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.move-icon-wrap {
+  width: 48px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  filter: drop-shadow(2px 2px 0 rgba(20, 16, 13, 0.35));
+  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.move-icon-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+.move-btn .btn-label {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  color: var(--ink);
+}
+
+.move-btn .btn-key {
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff7e2;
+  background: var(--wood-mid);
+  border: 1.5px solid var(--ink);
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+.move-btn:hover:not(:disabled) {
+  background: #fff6dc;
+  transform: translateY(-4px);
+  box-shadow: 0 10px 0 var(--ink), 0 14px 18px rgba(0, 0, 0, 0.45);
+}
+
+.move-btn:hover:not(:disabled) .move-icon-wrap {
+  transform: scale(1.16) rotate(-6deg);
+}
+
+.move-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.move-btn.selected {
+  background: linear-gradient(180deg, #ffe58f 0%, #f7c948 100%);
+  box-shadow: 0 0 0 3px var(--pirate-red), 0 5px 0 var(--ink);
+}
+
+.move-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  filter: saturate(0.75);
+}
+
+/* Recent Rounds Log Strip */
+.round-log-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--parchment);
+  max-width: 580px;
+  overflow-x: auto;
+  padding: 2px 8px;
+}
+
+.log-tag {
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: rgba(20, 16, 13, 0.55);
+  border: 2px solid rgba(244, 226, 184, 0.35);
+  white-space: nowrap;
+}
+
+.log-tag.win {
+  background: #145c58;
+  border-color: #7ae7e0;
+  color: #d6fffa;
+}
+
+.log-tag.draw {
+  background: #6b4910;
+  border-color: var(--straw-gold);
+  color: #fff3c4;
+}
+
+.log-tag.try-again {
+  background: #5c1b1b;
+  border-color: #e87a7a;
+  color: #ffd6d6;
+}
+
+/* ==========================================================================
+   WANTED POSTER MODAL
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 20, 32, 0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border: 5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 8px 8px 0 var(--ink), 0 20px 50px rgba(0, 0, 0, 0.7);
+  max-width: 480px;
+  width: 90%;
+  padding: 22px 24px;
+  position: relative;
+  max-height: 85vh;
+  overflow-y: auto;
+  color: var(--text-ink);
+}
+
+.wanted-ribbon {
+  display: inline-block;
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--parchment);
+  background: var(--pirate-red);
+  border: 2.5px solid var(--ink);
+  padding: 2px 12px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.modal-card h2 {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 28px;
+  color: var(--ink);
+  margin-bottom: 10px;
+  letter-spacing: 1.5px;
+}
+
+.modal-card p, .modal-card li {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: #362312;
+  margin-bottom: 10px;
+}
+
+.modal-card ul {
+  padding-left: 20px;
+}
+
+.modal-card code {
+  background: rgba(20, 16, 13, 0.12);
+  border: 1.5px solid rgba(20, 16, 13, 0.3);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: 900;
+}
+
+.modal-close-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px;
+  background: var(--straw-gold);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.modal-close-btn:hover {
+  background: #ffe073;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.modal-close-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* ==========================================================================
+   RESPONSIVE & ANDROID MOBILE ADJUSTMENTS (PRESERVED HAND SCALING)
+   ========================================================================== */
+@media (max-width: 640px) {
+  .anime-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    justify-content: space-between;
+  }
+
+  .straw-emblem svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .title-eyebrow {
+    font-size: 7px;
+  }
+
+  .title-badge h1 {
+    font-size: 21px;
+  }
+
+  .hud-scores {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .score-box {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 6px;
+  }
+
+  .score-label {
+    font-size: 8px;
+  }
+
+  .score-val {
+    font-size: 18px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .icon-btn {
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  .announcer-container {
+    top: 8%;
+  }
+
+  .countdown-callout {
+    font-size: 32px;
+  }
+
+  .countdown-callout.pop-shoot {
+    font-size: 40px;
+  }
+
+  .result-banner {
+    padding: 7px 14px;
+  }
+
+  .result-main {
+    font-size: 21px;
+  }
+
+  .result-sub {
+    font-size: 10px;
+  }
+
+  /* Mobile Hand Visual & Positioning */
+  .hand-visual {
+    width: 165px;
+    height: 200px;
+  }
+
+  .hand-player {
+    margin-left: -82px;
+    margin-top: -100px;
+    transform: translate3d(55px, 115px, 20px) rotateZ(-14deg) scale(1.15);
+  }
+
+  .hand-computer {
+    margin-left: -82px;
+    margin-top: -100px;
+    transform: translate3d(-55px, -115px, 0px) rotateZ(166deg) scale(1.0);
+  }
+
+  /* Mobile Controls Dock */
+  .player-controls-dock {
+    padding: 8px 10px env(safe-area-inset-bottom, 10px) 10px;
+    gap: 7px;
+  }
+
+  .controls-instruction {
+    font-size: 14px;
+  }
+
+  .move-buttons-group {
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .move-btn {
+    padding: 8px 6px;
+    min-height: 60px;
+    touch-action: manipulation;
+  }
+
+  .move-icon-wrap {
+    width: 36px;
+    height: 40px;
+    font-size: 24px;
+  }
+
+  .move-btn .btn-label {
+    font-size: 15px;
+  }
+
+  .move-btn .btn-key {
+    display: none;
+  }
+
+  .round-log-strip {
+    font-size: 10px;
+    max-width: 100%;
+  }
+
+  /* Mobile Hand Shake & Throw Animations (Scaled & Framed for Mobile Viewports) */
+  @keyframes player-breathe {
+    0% { transform: translate3d(55px, 115px, 20px) rotateZ(-14deg) scale(1.15); }
+    100% { transform: translate3d(50px, 110px, 18px) rotateZ(-13deg) scale(1.13); }
+  }
+
+  @keyframes computer-breathe {
+    0% { transform: translate3d(-55px, -115px, 0px) rotateZ(166deg) scale(1.0); }
+    100% { transform: translate3d(-50px, -110px, 0px) rotateZ(167deg) scale(1.02); }
+  }
+
+  @keyframes player-pump-1 {
+    0% { transform: translate3d(55px, 115px, 20px) rotateZ(-14deg) scale(1.15); }
+    35% { transform: translate3d(70px, 140px, 40px) rotateZ(-18deg) scale(1.2); }
+    80% { transform: translate3d(25px, 65px, 10px) rotateZ(-8deg) scale(1.08); }
+    100% { transform: translate3d(45px, 100px, 18px) rotateZ(-12deg) scale(1.12); }
+  }
+
+  @keyframes player-pump-2 {
+    0% { transform: translate3d(45px, 100px, 18px) rotateZ(-12deg) scale(1.12); }
+    35% { transform: translate3d(75px, 145px, 45px) rotateZ(-20deg) scale(1.22); }
+    80% { transform: translate3d(18px, 50px, 5px) rotateZ(-6deg) scale(1.06); }
+    100% { transform: translate3d(40px, 95px, 15px) rotateZ(-11deg) scale(1.1); }
+  }
+
+  @keyframes player-pump-3 {
+    0% { transform: translate3d(40px, 95px, 15px) rotateZ(-11deg) scale(1.1); }
+    45% { transform: translate3d(80px, 155px, 50px) rotateZ(-22deg) scale(1.25); }
+    100% { transform: translate3d(75px, 145px, 45px) rotateZ(-21deg) scale(1.22); }
+  }
+
+  @keyframes player-shoot-throw {
+    0% { transform: translate3d(75px, 145px, 45px) rotateZ(-21deg) scale(1.22); }
+    60% { transform: translate3d(25px, 55px, 10px) rotateZ(-7deg) scale(1.08); }
+    100% { transform: translate3d(30px, 60px, 5px) rotateZ(-7deg) scale(1.08); }
+  }
+
+  @keyframes comp-pump-1 {
+    0% { transform: translate3d(-55px, -115px, 0px) rotateZ(166deg) scale(1.0); }
+    35% { transform: translate3d(-70px, -140px, -20px) rotateZ(162deg) scale(0.94); }
+    80% { transform: translate3d(-25px, -65px, 5px) rotateZ(172deg) scale(1.02); }
+    100% { transform: translate3d(-45px, -100px, 0px) rotateZ(168deg) scale(0.98); }
+  }
+
+  @keyframes comp-pump-2 {
+    0% { transform: translate3d(-45px, -100px, 0px) rotateZ(168deg) scale(0.98); }
+    35% { transform: translate3d(-75px, -145px, -25px) rotateZ(160deg) scale(0.92); }
+    80% { transform: translate3d(-18px, -50px, 10px) rotateZ(174deg) scale(1.04); }
+    100% { transform: translate3d(-40px, -95px, 0px) rotateZ(169deg) scale(0.98); }
+  }
+
+  @keyframes comp-pump-3 {
+    0% { transform: translate3d(-40px, -95px, 0px) rotateZ(169deg) scale(0.98); }
+    45% { transform: translate3d(-80px, -155px, -30px) rotateZ(158deg) scale(0.88); }
+    100% { transform: translate3d(-75px, -145px, -25px) rotateZ(160deg) scale(0.9); }
+  }
+
+  @keyframes comp-shoot-throw {
+    0% { transform: translate3d(-75px, -145px, -25px) rotateZ(160deg) scale(0.9); }
+    60% { transform: translate3d(-25px, -55px, 5px) rotateZ(173deg) scale(1.02); }
+    100% { transform: translate3d(-30px, -60px, 0px) rotateZ(173deg) scale(1.02); }
+  }
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2239">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <title>JANKEN — Rock Paper Scissors</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+
+<body>
+  <!-- Vintage Cel Film Grain & Vignette Overlay -->
+  <div class="cel-grain-overlay"></div>
+
+  <div class="game-container">
+    <!-- Header HUD: Classic Wanted Poster & Ship Log Plaque -->
+    <header class="anime-header">
+      <div class="title-badge">
+        <span class="straw-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="38" height="38">
+            <ellipse cx="24" cy="30" rx="20" ry="7" fill="#f7c948" stroke="#14100d" stroke-width="3"/>
+            <path d="M11 28 C11 13, 37 13, 37 28 Z" fill="#f7c948" stroke="#14100d" stroke-width="3"/>
+            <path d="M11.5 24.5 Q24 28 36.5 24.5 L37 28.5 Q24 32 11 28.5 Z" fill="#d92b2b" stroke="#14100d" stroke-width="2.4"/>
+            <path d="M16 19 Q24 15 31 19" fill="none" stroke="#fff4cc" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="title-text-group">
+          <span class="title-eyebrow">EAST BLUE DUEL</span>
+          <h1>JANKEN!</h1>
+        </div>
+      </div>
+
+      <!-- Scoreboard: Strictly tracks ONLY Player Wins, Draws, and Streaks -->
+      <div class="hud-scores">
+        <div class="score-box player-wins">
+          <span class="score-label">🏆 WINS</span>
+          <span class="score-val" id="val-player-wins">0</span>
+        </div>
+        <div class="score-box draws">
+          <span class="score-label">🤝 DRAWS</span>
+          <span class="score-val" id="val-draws">0</span>
+        </div>
+        <div class="score-box streak">
+          <span class="score-label">🔥 STREAK</span>
+          <span class="score-val" id="val-streak">0</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)">🔊 SOUND ON</button>
+        <button class="icon-btn" id="btn-reset" title="Reset Scores">🔄 RESET</button>
+        <button class="icon-btn" id="btn-help" title="Rules & Shortcuts">📜 RULES</button>
+      </div>
+    </header>
+
+    <!-- 3D Perspective Grand Line Deck Arena -->
+    <main class="battle-arena" id="battle-arena">
+      <!-- Painted Anime Horizon, Clouds & Speed Lines -->
+      <div class="anime-sky-backdrop">
+        <div class="anime-sun"></div>
+        <div class="anime-cloud cloud-1"></div>
+        <div class="anime-cloud cloud-2"></div>
+        <div class="ocean-horizon"></div>
+      </div>
+
+      <!-- 3D Perspective Wooden Ship Deck & Compass Battle Ring -->
+      <div class="arena-floor"></div>
+      <div class="arena-ring"></div>
+
+      <!-- Round Announcer & Classic Anime Episode Callouts -->
+      <div class="announcer-container">
+        <div class="countdown-callout" id="countdown-callout"></div>
+        <div class="result-banner" id="result-banner">
+          <div class="result-main" id="result-main">READY TO CLASH!</div>
+          <div class="result-sub" id="result-sub">Choose your move below</div>
+        </div>
+      </div>
+
+      <!-- Center Clash Zone (kept clean like original) -->
+      <div class="clash-zone">
+        <div class="shockwave" id="shockwave" style="display:none"></div>
+        <svg class="impact-burst" id="impact-burst" viewBox="0 0 100 100" style="display:none"></svg>
+      </div>
+
+      <!-- COMPUTER'S HAND (Anchored at Top-Left, reaching down towards deck) -->
+      <div class="hand-rig hand-computer idle" id="computer-hand-rig">
+        <div class="hand-visual" id="computer-hand-visual">
+          <!-- Rendered dynamically by sprites.js -->
+        </div>
+      </div>
+
+      <!-- PLAYER'S HAND (Anchored at Bottom-Right, reaching forward into 3D arena) -->
+      <div class="hand-rig hand-player idle" id="player-hand-rig">
+        <div class="hand-visual" id="player-hand-visual">
+          <!-- Rendered dynamically by sprites.js -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Captain's Control Dock -->
+    <footer class="player-controls-dock">
+      <div class="controls-instruction">PICK YOUR TECHNIQUE:</div>
+      <div class="move-buttons-group">
+        <button class="move-btn" id="btn-rock" data-move="rock" onclick="handleMoveSelect('rock')">
+          <span class="move-icon-wrap" id="btn-icon-rock">✊</span>
+          <span class="btn-label">ROCK</span>
+          <span class="btn-key">[1]</span>
+        </button>
+
+        <button class="move-btn" id="btn-paper" data-move="paper" onclick="handleMoveSelect('paper')">
+          <span class="move-icon-wrap" id="btn-icon-paper">🖐️</span>
+          <span class="btn-label">PAPER</span>
+          <span class="btn-key">[2]</span>
+        </button>
+
+        <button class="move-btn" id="btn-scissors" data-move="scissors" onclick="handleMoveSelect('scissors')">
+          <span class="move-icon-wrap" id="btn-icon-scissors">✌️</span>
+          <span class="btn-label">SCISSORS</span>
+          <span class="btn-key">[3]</span>
+        </button>
+      </div>
+
+      <!-- Recent Rounds Log (Parchment Tags) -->
+      <div class="round-log-strip" id="round-log-strip">
+        <span class="log-tag">Press [1], [2], [3] or tap a card to duel!</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Wanted Poster / Rules Modal -->
+  <div class="modal-overlay" id="help-modal">
+    <div class="modal-card">
+      <div class="wanted-ribbon">WANTED • DUEL GUIDE</div>
+      <h2>JANKEN</h2>
+      <p>A classic 90s cel-shaded anime Rock-Paper-Scissors duel featuring hand-drawn perspective punches and
+        old-school pirate adventure vibes!</p>
+
+      <p><strong>HOW TO PLAY:</strong></p>
+      <ul>
+        <li>Pick <strong>✊ ROCK</strong>, <strong>🖐️ PAPER</strong>, or <strong>✌️ SCISSORS</strong> using the
+          cards or keyboard.</li>
+        <li>Feel the 3-beat rhythm swing: <em>"Rock! Paper! Scissors! SHOOT!"</em></li>
+        <li>Watch both cel-shaded hands surge into the center in 3D perspective!</li>
+      </ul>
+
+      <p><strong>RULES:</strong></p>
+      <ul>
+        <li>✊ Rock smashes ✌️ Scissors</li>
+        <li>🖐️ Paper wraps ✊ Rock</li>
+        <li>✌️ Scissors slice 🖐️ Paper</li>
+      </ul>
+
+      <p><strong>KEYBOARD SHORTCUTS:</strong></p>
+      <ul>
+        <li><code>1</code> or <code>R</code>: Throw Rock</li>
+        <li><code>2</code> or <code>P</code>: Throw Paper</li>
+        <li><code>3</code> or <code>S</code>: Throw Scissors</li>
+        <li><code>M</code>: Toggle Mute / Sound</li>
+      </ul>
+
+      <p><strong>BOUNTY SCORING:</strong></p>
+      <p>Only your <strong>Wins</strong>, <strong>Draws</strong>, and <strong>Streaks</strong> are logged on the
+        board. Keep pushing your streak higher!</p>
+
+      <button class="modal-close-btn" id="modal-close">SET SAIL!</button>
+    </div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script src="js/sprites.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+
+</html>
